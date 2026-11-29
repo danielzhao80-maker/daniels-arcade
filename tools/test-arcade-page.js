@@ -404,7 +404,8 @@ for (const t of ARC_TABS) {
   }
 }
 r.tab("⚡ Abilities");
-ok("abilities: 4 games (with Island Clash), every card", r.$$(".as-items h3").length === 4 && r.$$(".as-ab").length === S0.ABILITIES.length);
+ok("abilities: 5 games (with Island Clash and Summon Battlers), every card", r.$$(".as-items h3").length === 5 && r.$$(".as-ab").length === S0.ABILITIES.length);
+ok("🐾 Summon Battlers' six (+ a secret one)", S0.ABILITIES.filter((a) => a.game === "summon" && !a.secret).map((a) => a.key).join() === "tough,power,swift,energy,greed,spell" && S0.ABILITIES.some((a) => a.id === "summon:agent" && a.secret));
 ok("🏝️ Island Clash's six: Lightning, Heal, Rage, Freeze, Barricade, Agent", S0.ABILITIES.filter((a) => a.game === "island").map((a) => a.key).join() === "lightning,heal,rage,freeze,barricade,agent");
 ok("abilities: secret ones locked", r.$$(".as-ab").filter((c) => /SECRET/.test(c.textContent)).every((c) => c.querySelector("button").disabled && /🔒/.test(c.textContent)));
 ok("bump: 10 -> 11, 2 -> 2, 30 -> 32, 1 -> 1", r.itemBtn && bump(10) === 11 && bump(2) === 2 && bump(30) === 32 && bump(1) === 1);

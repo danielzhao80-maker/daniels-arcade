@@ -1020,6 +1020,37 @@ ok("auto bugs don't count for the quest/cap", r.save().bugsReported === 6);
 ok("no errors: " + r.errs.join(" | "), r.errs.length === 0);
 
 // ================================================================== 9. accounts
+sect("9b. 👑 a given Owner panel");
+{ const srv = { owner: true, grants: [] };
+  const ownFetch = (u, call) => {
+    if (u === "/api/arcade/me") return { status: 200, data: { name: "kid", savedAt: 1, owner: srv.owner } };
+    if (u === "/api/arcade/owner/players") return call.body.code === "RIGHT" ? { status: 200, data: { players: [{ name: "kid", owner: srv.owner }, { name: "pal", owner: false }] } } : { status: 403, data: { error: "That's not the owner code." } };
+    if (u === "/api/arcade/owner/grant") { srv.grants.push(call.body); return { status: 200, data: { name: call.body.name, owner: call.body.on } }; }
+    if (u === "/api/arcade/save") return { status: 200, data: { ok: true, savedAt: 2 } };
+    return { status: 200, data: { valid: null } };
+  };
+  r = boot({ seed: { [KEY]: { coins: 3 }, [ACC_KEY]: { name: "kid", token: "t" }, summon_battlers_save: { coins: 5 } }, fetch: ownFetch });
+  await flush(20);
+  let sv = r.save(), sb = JSON.parse(r.w.localStorage.getItem("summon_battlers_save")), ic = JSON.parse(r.w.localStorage.getItem("island_clash_save"));
+  ok("given the Owner panel: Owner title on, Admin Panel open", sv.ownerGrant && sv.adminUnlocked && sv.owned.includes("owner") && sv.equipped.title === "owner" && r.d.body.classList.contains("is-owner") && /OWNER PANEL/.test(r.toast()));
+  ok("…and the owner panels in Summon Battlers (save kept) and Island Clash", sb.owner && sb.ownerFromGrant && sb.coins === 5 && ic.owner && ic.ownerUsed);
+  r = r.reboot(); await flush(20);
+  ok("it stays after a reload (no quests needed)", r.save().adminUnlocked && r.save().ownerGrant);
+  // the owner's list
+  r.id("admOwnerCode").value = "WRONG"; r.$('[data-admin="ownerlist"]').click(); await flush(10);
+  ok("wrong owner code: no list", /not the owner code/.test(r.id("admOwnerList").textContent));
+  r.id("admOwnerCode").value = "RIGHT"; r.$('[data-admin="ownerlist"]').click(); await flush(10);
+  ok("owner code: every player, with Give / Take buttons", /pal/.test(r.id("admOwnerList").textContent) && r.$$("#admOwnerList [data-grant]").length === 2);
+  r.$('#admOwnerList [data-grant="pal"]').click(); await flush(10);
+  ok("give pal the Owner panel", srv.grants.some((g) => g.name === "pal" && g.on === true && g.code === "RIGHT") && /pal now has/.test(r.id("admOwnerList").textContent));
+  // taken away
+  srv.owner = false; r = r.reboot(); await flush(20);
+  sv = r.save(); sb = JSON.parse(r.w.localStorage.getItem("summon_battlers_save"));
+  ok("taken away: no Owner title or Admin Panel, game owner panels off", !sv.ownerGrant && !sv.adminUnlocked && !sv.owned.includes("owner") && sv.equipped.title === "rookie" && !sb.owner && !r.d.body.classList.contains("is-owner"));
+  r.w.localStorage.setItem("summon_battlers_save", JSON.stringify({ owner: true })); srv.owner = false; r = r.reboot(); await flush(20);
+  ok("…but an owner panel opened with the code itself is kept", JSON.parse(r.w.localStorage.getItem("summon_battlers_save")).owner === true);
+}
+
 sect("9. accounts");
 const server = { save: null, fail: 0 };
 const accFetch = (u, call) => {

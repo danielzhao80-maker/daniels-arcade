@@ -496,6 +496,16 @@
       <button data-admin="unlock">🔓 Unlock all<small>Every theme, avatar, title and skin</small></button>
     </div>
 
+    <div class="owner-only" id="admOwnerBox">
+      <h4>👑 Give the Owner panel</h4>
+      <p class="sub">Type the owner code to see every player's account. You can give a player the Owner panel — the arcade's 👑 Owner title and 🛠️ Admin Panel, and the owner panels in 🏝️ Island Clash and 🐾 Summon Battlers — or take it away. They get it the next time their arcade opens (logged in).</p>
+      <div class="admin-row">
+        <input id="admOwnerCode" type="password" placeholder="Owner code" autocomplete="off">
+        <button class="btn" data-admin="ownerlist">👥 Show players</button>
+      </div>
+      <div id="admOwnerList"></div>
+    </div>
+
     <h4>🎟️ Lotto</h4>
     <p class="sub" id="admLottoNow"></p>
     <div class="admin-row">
@@ -1612,6 +1622,7 @@
       return scheduleLotto("now");
     }
     if (act === "lottoyearly") return scheduleLotto("yearly");
+    if (act === "ownerlist") return ownerPlayers();
     if (act === "lottopreview") {   // ▶ play the draw animation with your tickets — nothing is drawn or used
       const mine = lottoOnline() && lottoView ? lottoView.mine : (ArcadeShop.load().lotto || {}).tickets || 0, n = mine || 5;
       const lucky = Math.random() < 0.01;   // 1% a player
@@ -1810,6 +1821,67 @@
   if (getAcc()) { lastUploaded = ""; upload(false); }
   renderAccount();
 
+  // ---------------------------------------------------------------- 👑 a given Owner panel
+  // The owner (who knows the owner code) can give a player's ACCOUNT the Owner panel (server: owner/grant).
+  // When that player's arcade opens logged in, it gets: the Owner, Admin and VIP titles and the Admin Panel here,
+  // and the owner panels in Island Clash and Summon Battlers (marked ownerFromGrant, so taking it away only
+  // removes what the gift gave — not an owner panel someone opened with the code themselves).
+  const GRANT_GAMES = ["island_clash_save", "summon_battlers_save"];
+  function gameOwners(on) {
+    for (const k of GRANT_GAMES) {
+      try {
+        const d = JSON.parse(localStorage.getItem(k) || "null") || {};
+        if (on) { if (!d.owner) { d.owner = true; d.ownerFromGrant = true; } if (k === "island_clash_save") d.ownerUsed = true; }
+        else if (d.ownerFromGrant) { d.owner = false; delete d.ownerFromGrant; }
+        else continue;
+        localStorage.setItem(k, JSON.stringify(d));
+      } catch {}
+    }
+  }
+  function applyOwnerGrant(on) {
+    const sv = ArcadeShop.load();
+    if (on) {
+      const fresh = !sv.ownerGrant;
+      save = ArcadeShop.update((s) => { s.ownerGrant = true; s.adminUnlocked = true; s.owned = [...new Set([...s.owned, "owner", "admin", "vip"])]; if (fresh) s.equipped.title = "owner"; });
+      gameOwners(true);
+      document.body.classList.add("is-admin", "is-owner");
+      if (fresh) { applyLook(); renderWallet(); toast("👑 The owner gave you the OWNER PANEL — in the arcade, Island Clash and Summon Battlers!"); }
+    } else if (sv.ownerGrant) {
+      save = ArcadeShop.update((s) => {
+        delete s.ownerGrant; s.owned = s.owned.filter((t) => t !== "owner");
+        if (s.equipped.title === "owner") s.equipped.title = "rookie";
+        if (!s.easyDone && !s.lottoAdmin && !s.ownerSkip) delete s.adminUnlocked;
+      });
+      gameOwners(false);
+      document.body.classList.toggle("is-admin", !!save.adminUnlocked); document.body.classList.remove("is-owner");
+      applyLook(); renderWallet(); toast("👑 Your Owner panel was taken away.");
+    }
+  }
+  async function syncOwnerGrant() {
+    if (!hasServer || !getAcc()) return;
+    try { applyOwnerGrant(!!(await api("GET", "me")).owner); } catch {}
+  }
+  syncOwnerGrant();
+  // The owner's list (Admin Panel → 👑 Give the Owner panel): needs the owner code each time — it's never saved.
+  async function ownerPlayers(msg) {
+    const box = $("admOwnerList"), code = $("admOwnerCode").value.trim();
+    if (!hasServer) { box.textContent = "This needs the arcade server (Nullp) — open the arcade on this Mac."; return; }
+    if (!code) return toast("👑 Type the owner code first.");
+    let r; try { r = await api("POST", "owner/players", { code }); } catch (e) { box.textContent = "❌ " + e.message; return; }
+    const me = (getAcc() || {}).name;
+    box.innerHTML = (msg ? `<p class="sub" style="color:#feca57;font-weight:800">${esc(msg)}</p>` : "") + (r.players.length ? r.players.map((p) => `<div class="admin-row" style="justify-content:space-between">
+        <span>${p.owner ? "👑" : "👤"} <b>${esc(p.name)}</b>${p.name === me ? " (you)" : ""}${p.owner ? " — has the Owner panel" : ""}</span>
+        <button class="btn ${p.owner ? "ghost" : ""}" data-grant="${esc(p.name)}" data-on="${p.owner ? "" : "1"}">${p.owner ? "Take it away" : "👑 Give Owner panel"}</button></div>`).join("")
+      : `<p class="sub">No accounts yet — players make one with 👤 Log in.</p>`);
+    box.querySelectorAll("[data-grant]").forEach((b) => (b.onclick = async (e) => {
+      e.stopPropagation();
+      const name = b.dataset.grant, on = !!b.dataset.on;
+      try { await api("POST", "owner/grant", { code: $("admOwnerCode").value.trim(), name, on }); } catch (err) { return toast("👑 " + err.message); }
+      if (name === me) syncOwnerGrant();
+      ownerPlayers(on ? `👑 ${name} now has the Owner panel.` : `${name}'s Owner panel was taken away.`);
+    }));
+  }
+
   // ---------------------------------------------------------------- bugs
   // Reports live in their own key so a big list never slows the main save down.
   // Crashes inside a game are caught too (same origin only) and saved as automatic reports.
@@ -1910,12 +1982,12 @@
   // ---------------------------------------------------------------- start
   // Saves from before the Medium Quests: the Hard Quest alone opened the Admin Panel. Now it
   // only counts as the Hard Quest being done; the Medium Quests are still needed.
-  if (save.adminUnlocked && !save.lottoAdmin && !save.mediumDone && save.hardDone === undefined) {
+  if (save.adminUnlocked && !save.lottoAdmin && !save.ownerGrant && !save.mediumDone && save.hardDone === undefined) {
     save = ArcadeShop.update((sv) => { sv.hardDone = true; delete sv.adminUnlocked; });
   }
   // Saves from before the Easy Quest: the Medium Quests opened the Admin Panel. Now the Easy
   // Quest does (Owners who skipped keep it — a skip sets hardDone but not mediumDone).
-  if (save.adminUnlocked && !save.lottoAdmin && save.mediumDone && !save.easyDone && !save.ownerSkip) {
+  if (save.adminUnlocked && !save.lottoAdmin && !save.ownerGrant && save.mediumDone && !save.easyDone && !save.ownerSkip) {
     save = ArcadeShop.update((sv) => { delete sv.adminUnlocked; });
   }
   if (save.adminUnlocked) document.body.classList.add("is-admin");

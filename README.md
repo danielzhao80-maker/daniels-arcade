@@ -12,7 +12,7 @@
 
 ## Summary
 
-- **8 games** to launch from one page: Monster Attack!, REBUILD, Buckshot Roulette, Track Run, Learn English, Island Clash and Summon Battlers
+- **8 games** to launch from one page: Monster Attack!, REBUILD, Buckshot Roulette, Track Run, Learn English, Island Clash and Summoner Battles
 - 🪙 Earn coins just by playing, then spend them in the 🛒 shop on themes, avatars, titles, skins and ⚡ abilities
 - 🏅 Achievements and secret titles in every game, 🔐 quests, 🎁 codes and a 🎟️ lotto
 - 🎃 Halloween and 🎄 Christmas events (links: `/halloween/`, `/christmas/`)
@@ -28,7 +28,7 @@ Part of [🕹️ Daniel's Arcade](https://danielzhao80-maker.github.io/daniels-a
 ---
 
 One place for all of Daniel's games — **Monster Attack!**, **REBUILD**, **Buckshot Roulette**,
-**Track Run**, **Learn English**, **Island Clash** and **Summon Battlers** — with play-time coins, a shop, skins, abilities, codes,
+**Track Run**, **Learn English**, **Island Clash** and **Summoner Battles** — with play-time coins, a shop, skins, abilities, codes,
 quests and accounts.
 
 ## Open it

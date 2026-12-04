@@ -498,7 +498,7 @@
 
     <div class="owner-only" id="admOwnerBox">
       <h4>👑 Give the Owner panel</h4>
-      <p class="sub">Type the owner code to see every player's account. You can give a player the Owner panel — the arcade's 👑 Owner title and 🛠️ Admin Panel, and the owner panels in 🏝️ Island Clash and 🐾 Summon Battlers — or take it away. They get it the next time their arcade opens (logged in).</p>
+      <p class="sub">Type the owner code to see every player's account. You can give a player the Owner panel — the arcade's 👑 Owner title and 🛠️ Admin Panel, and the owner panels in 🏝️ Island Clash and 🐾 Summoner Battles — or take it away. They get it the next time their arcade opens (logged in).</p>
       <div class="admin-row">
         <input id="admOwnerCode" type="password" placeholder="Owner code" autocomplete="off">
         <button class="btn" data-admin="ownerlist">👥 Show players</button>
@@ -660,7 +660,7 @@
     },
     {
       slug: "summon-battlers", pages: "summon-battlers/", file: "summon-battlers/index.html",
-      title: "Summon Battlers", emoji: "🐾", noQuest: true,
+      title: "Summoner Battles", emoji: "🐾", noQuest: true,
       desc: "Hatch pets from eggs, build a deck of 6 and summon them into battle — 30 stages, 5 worlds and big bosses.",
       tags: ["Strategy", "Collecting"],
       art: "linear-gradient(135deg, #3c2f99, #a55eea)", glow: "#d6a2ff",
@@ -1824,7 +1824,7 @@
   // ---------------------------------------------------------------- 👑 a given Owner panel
   // The owner (who knows the owner code) can give a player's ACCOUNT the Owner panel (server: owner/grant).
   // When that player's arcade opens logged in, it gets: the Owner, Admin and VIP titles and the Admin Panel here,
-  // and the owner panels in Island Clash and Summon Battlers (marked ownerFromGrant, so taking it away only
+  // and the owner panels in Island Clash and Summoner Battles (marked ownerFromGrant, so taking it away only
   // removes what the gift gave — not an owner panel someone opened with the code themselves).
   const GRANT_GAMES = ["island_clash_save", "summon_battlers_save"];
   function gameOwners(on) {
@@ -1845,7 +1845,7 @@
       save = ArcadeShop.update((s) => { s.ownerGrant = true; s.adminUnlocked = true; s.owned = [...new Set([...s.owned, "owner", "admin", "vip"])]; if (fresh) s.equipped.title = "owner"; });
       gameOwners(true);
       document.body.classList.add("is-admin", "is-owner");
-      if (fresh) { applyLook(); renderWallet(); toast("👑 The owner gave you the OWNER PANEL — in the arcade, Island Clash and Summon Battlers!"); }
+      if (fresh) { applyLook(); renderWallet(); toast("👑 The owner gave you the OWNER PANEL — in the arcade, Island Clash and Summoner Battles!"); }
     } else if (sv.ownerGrant) {
       save = ArcadeShop.update((s) => {
         delete s.ownerGrant; s.owned = s.owned.filter((t) => t !== "owner");

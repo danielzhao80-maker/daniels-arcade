@@ -404,8 +404,8 @@ for (const t of ARC_TABS) {
   }
 }
 r.tab("⚡ Abilities");
-ok("abilities: 5 games (with Island Clash and Summon Battlers), every card", r.$$(".as-items h3").length === 5 && r.$$(".as-ab").length === S0.ABILITIES.length);
-ok("🐾 Summon Battlers' six (+ a secret one)", S0.ABILITIES.filter((a) => a.game === "summon" && !a.secret).map((a) => a.key).join() === "tough,power,swift,energy,greed,spell" && S0.ABILITIES.some((a) => a.id === "summon:agent" && a.secret));
+ok("abilities: 5 games (with Island Clash and Summoner Battles), every card", r.$$(".as-items h3").length === 5 && r.$$(".as-ab").length === S0.ABILITIES.length);
+ok("🐾 Summoner Battles' six (+ a secret one)", S0.ABILITIES.filter((a) => a.game === "summon" && !a.secret).map((a) => a.key).join() === "tough,power,swift,energy,greed,spell" && S0.ABILITIES.some((a) => a.id === "summon:agent" && a.secret));
 ok("🏝️ Island Clash's six: Lightning, Heal, Rage, Freeze, Barricade, Agent", S0.ABILITIES.filter((a) => a.game === "island").map((a) => a.key).join() === "lightning,heal,rage,freeze,barricade,agent");
 ok("abilities: secret ones locked", r.$$(".as-ab").filter((c) => /SECRET/.test(c.textContent)).every((c) => c.querySelector("button").disabled && /🔒/.test(c.textContent)));
 ok("bump: 10 -> 11, 2 -> 2, 30 -> 32, 1 -> 1", r.itemBtn && bump(10) === 11 && bump(2) === 2 && bump(30) === 32 && bump(1) === 1);
@@ -1033,7 +1033,7 @@ sect("9b. 👑 a given Owner panel");
   await flush(20);
   let sv = r.save(), sb = JSON.parse(r.w.localStorage.getItem("summon_battlers_save")), ic = JSON.parse(r.w.localStorage.getItem("island_clash_save"));
   ok("given the Owner panel: Owner title on, Admin Panel open", sv.ownerGrant && sv.adminUnlocked && sv.owned.includes("owner") && sv.equipped.title === "owner" && r.d.body.classList.contains("is-owner") && /OWNER PANEL/.test(r.toast()));
-  ok("…and the owner panels in Summon Battlers (save kept) and Island Clash", sb.owner && sb.ownerFromGrant && sb.coins === 5 && ic.owner && ic.ownerUsed);
+  ok("…and the owner panels in Summoner Battles (save kept) and Island Clash", sb.owner && sb.ownerFromGrant && sb.coins === 5 && ic.owner && ic.ownerUsed);
   r = r.reboot(); await flush(20);
   ok("it stays after a reload (no quests needed)", r.save().adminUnlocked && r.save().ownerGrant);
   // the owner's list

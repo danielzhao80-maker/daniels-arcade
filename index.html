@@ -1990,6 +1990,15 @@
   if (save.adminUnlocked && !save.lottoAdmin && !save.ownerGrant && save.mediumDone && !save.easyDone && !save.ownerSkip) {
     save = ArcadeShop.update((sv) => { delete sv.adminUnlocked; });
   }
+  // 🕹️ THE ARCADE BOT (Robert's bot hunt in REBUILD): click the big title 7 times — it wobbles, then it beeps. A bot!
+  let titleTaps = 0;
+  const titleEl = document.querySelector("header h1");
+  if (titleEl) titleEl.addEventListener("click", () => {
+    if (++titleTaps < 7) { if (titleTaps >= 4) titleEl.style.transform = `rotate(${(titleTaps % 2 ? 1 : -1) * titleTaps}deg)`; return; }
+    titleTaps = 0; titleEl.style.transform = "";
+    titleEl.textContent = "🤖 BEEP BOOP 🤖"; setTimeout(() => (titleEl.textContent = "DANIEL'S ARCADE"), 2500);
+    if (ArcadeShop.foundBot) { ArcadeShop.foundBot("arcadebot"); save = ArcadeShop.load(); renderWallet(); }
+  });
   if (save.adminUnlocked) document.body.classList.add("is-admin");
   applyLook();
   shareSkins(save);

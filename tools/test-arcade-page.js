@@ -899,10 +899,10 @@ ok("m60 can't be claimed early", !(r.save().milestones || []).includes("m60"));
 {
   const ra = boot({ seed: { [KEY]: { coins: 0, owned: ["galaxy", "smile", "rookie", "achilles"] } } });
   const rows = ra.$$("#achievements .ms");
-  ok("🏆 Achievements box: 22 challenge titles (5 + the 17 game titles), 🦶 Achilles Heel first", rows.length === 22 && /Achilles Heel/.test(rows[0].textContent));
+  ok("🏆 Achievements box: 23 challenge titles (5 + the 18 game titles), 🦶 Achilles Heel first", rows.length === 23 && /Achilles Heel/.test(rows[0].textContent));
   ok("🤫 the secret game titles say Secret (not how)", rows.some((x) => /Pause Chicken/.test(x.textContent) && /Secret/.test(x.textContent)) && !rows.some((x) => /paused 10 times/i.test(x.textContent)));
   ok("🦶 Achilles Heel shows ✓ when you have it; the others 🔒 with how to get them",
-     /✓/.test(rows[0].textContent) && rows.slice(1).every((x) => /🔒/.test(x.textContent)) && /Buckshot/.test(rows[1].textContent) && /1 \/ 22 done/.test(ra.id("achievements").textContent));
+     /✓/.test(rows[0].textContent) && rows.slice(1).every((x) => /🔒/.test(x.textContent)) && /Buckshot/.test(rows[1].textContent) && /1 \/ 23 done/.test(ra.id("achievements").textContent));
   const t = ra.S.SHOP.Titles.find((i) => i.id === "achilles");
   ok("🦶 Achilles Heel is a secret title that says how to get it", t && t.secret && /ONE single hit while you are at full health/.test(ra.S.howToGet(t)));
   const gb = ra.id("godBtn");
@@ -1187,6 +1187,14 @@ ok("🎃 an unknown choice is refused", S0.setAvatarCustom("color", "rainbow-uni
 r = boot({ seed: { [KEY]: JSON.parse(r.w.localStorage.getItem(KEY)) } });
 ok("🎃 it is still your pumpkin after a reload", r.$("[data-avatar]").innerHTML.includes("#8e44ad") && r.$("[data-avatar]").innerHTML.includes("🦇"));
 ok("no errors in the pumpkin maker: " + r.errs.join(" | "), r.errs.length === 0);
+
+// ---------------------------------------------------------------- 🕹️ the Arcade Bot (Robert's bot hunt)
+r = boot({ seed: { [KEY]: withDefaults({}) } });
+{ const h1 = r.$("header h1");
+  for (let i = 0; i < 6; i++) h1.click();
+  ok("🕹️ 6 clicks on the title: it wobbles", !(r.save().bots || []).length && /rotate/.test(h1.style.transform));
+  h1.click();
+  ok("🕹️ the 7th: BEEP BOOP — the Arcade Bot is found", (r.save().bots || []).includes("arcadebot") && /BEEP BOOP/.test(h1.textContent)); }
 
 // ---------------------------------------------------------------- 🎨 every other avatar can be customised too
 r = boot({ seed: { [KEY]: withDefaults({ owned: [...DEFAULT_OWNED, "cat", "robot"], equipped: { avatar: "cat" } }) } });

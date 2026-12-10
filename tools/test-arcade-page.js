@@ -379,8 +379,8 @@ ok("no errors: " + r.errs.join(" | "), r.errs.length === 0);
 sect("3. shop");
 r = boot({ seed: { [KEY]: { coins: 1000 } } });
 r.openShop();
-const ARC_TABS = ["Themes", "Avatars", "Titles", "⚡ Abilities", "Gun Skins", "Ability Skins", "Backgrounds", "🎁 Codes"];
-ok("arcade shop tabs (no trade tab)", JSON.stringify(r.tabs()) === JSON.stringify(ARC_TABS));
+const ARC_TABS = ["Avatars", "Titles", "⚡ Abilities", "Gun Skins", "Ability Skins", "Backgrounds", "🎁 Codes"];
+ok("arcade shop tabs (no trade tab, no 🎨 Themes any more)", JSON.stringify(r.tabs()) === JSON.stringify(ARC_TABS) && !r.tabs().includes("Themes"));
 const expectBtn = (it, sv, slot) => {
   if (sv.equipped && sv.equipped[slot] === it.id) return "✓ Using";
   if ((sv.owned || DEFAULT_OWNED).includes(it.id)) return "Use";
@@ -410,7 +410,7 @@ ok("🏝️ Island Clash's six: Lightning, Heal, Rage, Freeze, Barricade, Agent"
 ok("abilities: secret ones locked", r.$$(".as-ab").filter((c) => /SECRET/.test(c.textContent)).every((c) => c.querySelector("button").disabled && /🔒/.test(c.textContent)));
 ok("bump: 10 -> 11, 2 -> 2, 30 -> 32, 1 -> 1", r.itemBtn && bump(10) === 11 && bump(2) === 2 && bump(30) === 32 && bump(1) === 1);
 // buy one item per category
-const buys = [["Themes", "Deep Ocean", "theme", "ocean", 2], ["Avatars", "Dragon", "avatar", "dragon", 8], ["Titles", "Arcade Legend", "title", "legend", 26],
+const buys = [["Avatars", "Dragon", "avatar", "dragon", 8], ["Titles", "Arcade Legend", "title", "legend", 26],
   ["Gun Skins", "Rainbow", "gun", "gun-rainbow", 32], ["Ability Skins", "Phoenix", "ability", "ab-phoenix", 13], ["Backgrounds", "Golden Hour", "bg", "bg-golden-hour", 11]];
 let coins = 1000;
 for (const [t, name, slot, itemId, cost] of buys) {
@@ -421,15 +421,9 @@ for (const [t, name, slot, itemId, cost] of buys) {
   ok(`buy ${name}: -${cost}, owned, equipped`, s.coins === coins && s.owned.includes(itemId) && s.equipped[slot] === itemId);
   ok(`buy ${name}: shop + wallet update`, r.$(".as-coins").textContent === "🪙 " + coins && r.$("[data-coins]").textContent === String(coins) && r.itemBtn(name).textContent === "✓ Using");
 }
-ok("theme applied to the page", r.d.documentElement.style.getPropertyValue("--accent") === "#4ae3ff");
 ok("avatar + title applied", r.$("[data-avatar]").textContent === "🐉" && r.$("[data-title]").textContent === "Arcade Legend");
 ok("skins shared after buy", JSON.parse(r.w.localStorage.getItem(SKINS_KEY)).gun.id === "gun-rainbow" && JSON.parse(r.w.localStorage.getItem(SKINS_KEY)).bg.id === "bg-golden-hour");
-r.tab("Themes"); r.itemBtn("Galaxy").click();
-ok("Use: switches back, free", r.save().equipped.theme === "galaxy" && r.save().coins === coins);
-r.itemBtn("Sunrise").click();
-ok("FREE item: owned for 0", r.save().owned.includes("sunrise") && r.save().coins === coins);
-r.itemBtn("👑 Owner Royal").click();
-ok("secret theme can't be bought", !r.save().owned.includes("royal"));
+ok("🎨 no Themes in the shop any more", !r.tab("Themes") || !r.tabs().includes("Themes"));
 r.setSave((x) => { x.coins = 1; }); r.tab("Gun Skins");
 ok("too expensive -> disabled", r.itemBtn("Diamond").disabled);
 r.itemBtn("Diamond").click();
@@ -899,10 +893,10 @@ ok("m60 can't be claimed early", !(r.save().milestones || []).includes("m60"));
 {
   const ra = boot({ seed: { [KEY]: { coins: 0, owned: ["galaxy", "smile", "rookie", "achilles"] } } });
   const rows = ra.$$("#achievements .ms");
-  ok("🏆 Achievements box: 23 challenge titles (5 + the 18 game titles), 🦶 Achilles Heel first", rows.length === 23 && /Achilles Heel/.test(rows[0].textContent));
+  ok("🏆 Achievements box: 25 challenge titles (5 + the 20 game titles), 🦶 Achilles Heel first", rows.length === 25 && /Achilles Heel/.test(rows[0].textContent));
   ok("🤫 the secret game titles say Secret (not how)", rows.some((x) => /Pause Chicken/.test(x.textContent) && /Secret/.test(x.textContent)) && !rows.some((x) => /paused 10 times/i.test(x.textContent)));
   ok("🦶 Achilles Heel shows ✓ when you have it; the others 🔒 with how to get them",
-     /✓/.test(rows[0].textContent) && rows.slice(1).every((x) => /🔒/.test(x.textContent)) && /Buckshot/.test(rows[1].textContent) && /1 \/ 23 done/.test(ra.id("achievements").textContent));
+     /✓/.test(rows[0].textContent) && rows.slice(1).every((x) => /🔒/.test(x.textContent)) && /Buckshot/.test(rows[1].textContent) && /1 \/ 25 done/.test(ra.id("achievements").textContent));
   const t = ra.S.SHOP.Titles.find((i) => i.id === "achilles");
   ok("🦶 Achilles Heel is a secret title that says how to get it", t && t.secret && /ONE single hit while you are at full health/.test(ra.S.howToGet(t)));
   const gb = ra.id("godBtn");

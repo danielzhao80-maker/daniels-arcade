@@ -939,7 +939,7 @@
   document.querySelectorAll("[data-open-shop]").forEach((b) => (b.onclick = () => ArcadeShop.open({
     title: "SHOP",
     subtitle: "Spend the coins you earn by playing. Buy it once, keep it forever. Gun, ability and background skins show up in Monster Attack!, Buckshot Roulette and REBUILD — you can also buy them inside those games.",
-    categories: [...Object.keys(SHOP).slice(1, 3), ArcadeShop.ABILITY_TAB, ...Object.keys(SHOP).slice(3), ArcadeShop.CODES_TAB],   // (no 🎨 Themes tab any more)
+    categories: [...Object.keys(SHOP).slice(1, 3), ArcadeShop.ACH_TAB, ArcadeShop.ABILITY_TAB, ...Object.keys(SHOP).slice(3), ArcadeShop.CODES_TAB],   // (no 🎨 Themes tab; 🏆 Achievements is here now)
     onChange: (sv) => { save = sv; applyLook(); renderWallet(); },
   })));
 

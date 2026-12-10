@@ -379,7 +379,7 @@ ok("no errors: " + r.errs.join(" | "), r.errs.length === 0);
 sect("3. shop");
 r = boot({ seed: { [KEY]: { coins: 1000 } } });
 r.openShop();
-const ARC_TABS = ["Avatars", "Titles", "⚡ Abilities", "Gun Skins", "Ability Skins", "Backgrounds", "🎁 Codes"];
+const ARC_TABS = ["Avatars", "Titles", "🏆 Achievements", "⚡ Abilities", "Gun Skins", "Ability Skins", "Backgrounds", "🎁 Codes"];
 ok("arcade shop tabs (no trade tab, no 🎨 Themes any more)", JSON.stringify(r.tabs()) === JSON.stringify(ARC_TABS) && !r.tabs().includes("Themes"));
 const expectBtn = (it, sv, slot) => {
   if (sv.equipped && sv.equipped[slot] === it.id) return "✓ Using";
@@ -892,7 +892,14 @@ ok("m60 can't be claimed early", !(r.save().milestones || []).includes("m60"));
 // 🏆 achievements
 {
   const ra = boot({ seed: { [KEY]: { coins: 0, owned: ["galaxy", "smile", "rookie", "achilles"] } } });
-  ok("🏆 no Achievements box on the home page any more (the titles are still in 🛒 Shop → Titles)", !ra.id("achievements") && !/🏆 Achievements/.test(ra.d.body.innerHTML.replace(/<script[\s\S]*?<\/script>/g, "")));
+  ra.openShop(); ra.tab("🏆 Achievements");
+  const rows = ra.$$(".as-items .as-item");
+  ok("🏆 the achievements are in the 🛒 Shop: 26, 🦶 Achilles Heel first", rows.length === 26 && /Achilles Heel/.test(rows[0].textContent) && /1 \/ 26/.test(ra.$(".as-achsum").textContent));
+  ok("…done: ✓ wear it (Use); the others 🔒 with how to get them", /Use|Using/.test(rows[0].textContent) && rows.slice(1).every((x) => /🔒/.test(x.textContent) && /How to get it/.test(x.textContent)));
+  ra.$("[data-use=achilles]").click();
+  ok("…Use: you wear it as your title", ra.save().equipped.title === "achilles");
+  ra.$("[data-close]") && ra.$("[data-close]").click();
+  ok("🏆 no Achievements box on the home page (they are in the 🛒 Shop now)", !ra.id("achievements"));
   const t = ra.S.SHOP.Titles.find((i) => i.id === "achilles");
   ok("🦶 Achilles Heel is a secret title that says how to get it", t && t.secret && /ONE single hit while you are at full health/.test(ra.S.howToGet(t)));
   const gb = ra.id("godBtn");

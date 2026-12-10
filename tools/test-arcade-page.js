@@ -892,15 +892,11 @@ ok("m60 can't be claimed early", !(r.save().milestones || []).includes("m60"));
 // 🏆 achievements
 {
   const ra = boot({ seed: { [KEY]: { coins: 0, owned: ["galaxy", "smile", "rookie", "achilles"] } } });
-  const rows = ra.$$("#achievements .ms");
-  ok("🏆 Achievements box: 25 challenge titles (5 + the 20 game titles), 🦶 Achilles Heel first", rows.length === 25 && /Achilles Heel/.test(rows[0].textContent));
-  ok("🤫 the secret game titles say Secret (not how)", rows.some((x) => /Pause Chicken/.test(x.textContent) && /Secret/.test(x.textContent)) && !rows.some((x) => /paused 10 times/i.test(x.textContent)));
-  ok("🦶 Achilles Heel shows ✓ when you have it; the others 🔒 with how to get them",
-     /✓/.test(rows[0].textContent) && rows.slice(1).every((x) => /🔒/.test(x.textContent)) && /Buckshot/.test(rows[1].textContent) && /1 \/ 25 done/.test(ra.id("achievements").textContent));
+  ok("🏆 no Achievements box on the home page any more (the titles are still in 🛒 Shop → Titles)", !ra.id("achievements") && !/🏆 Achievements/.test(ra.d.body.innerHTML.replace(/<script[\s\S]*?<\/script>/g, "")));
   const t = ra.S.SHOP.Titles.find((i) => i.id === "achilles");
   ok("🦶 Achilles Heel is a secret title that says how to get it", t && t.secret && /ONE single hit while you are at full health/.test(ra.S.howToGet(t)));
   const gb = ra.id("godBtn");
-  ok("🏛️ an invisible button in the top-left corner of the Achievements box", gb && gb.style.opacity === "0" && gb.style.left === "0px" && gb.style.top === "0px" && gb.textContent === "");
+  ok("🏛️ an invisible button in the top-left corner of the Milestones box (moved from the old Achievements box)", gb && /Milestones/.test(gb.parentElement.textContent) && gb.style.opacity === "0" && gb.style.left === "0px" && gb.style.top === "0px" && gb.textContent === "");
   gb.click();
   const g1 = ra.save();
   ok("🏛️ click: one god pet — Zeus, Achilles or Odin — waiting for Monster Attack!", ["Zeus", "Achilles", "Odin"].includes(g1.godPet) && JSON.stringify(g1.pendingPets) === JSON.stringify([g1.godPet]));

@@ -372,17 +372,12 @@
           <button class="btn" id="spinBtn">Spin!</button>
           <small id="spinMsg"></small>
         </div>
-        <div class="free-card">
-          <b>🏅 Milestones</b>
-          <small>Free rewards for your total play time in the arcade.</small>
-          <div id="milestones" style="width:100%"></div>
-        </div>
         <div class="free-card" style="position:relative">
           <!-- 🏛️ secret: an invisible button in the top-left corner gives a god pet (Zeus, Achilles or Odin) -->
           <button id="godBtn" aria-label="" title="" style="position:absolute;left:0;top:0;width:38px;height:38px;opacity:0;border:0;background:none;cursor:default;padding:0"></button>
-          <b>🏆 Achievements</b>
-          <small>Challenges across the games — each one unlocks its title, and it's yours forever.</small>
-          <div id="achievements" style="width:100%"></div>
+          <b>🏅 Milestones</b>
+          <small>Free rewards for your total play time in the arcade.</small>
+          <div id="milestones" style="width:100%"></div>
         </div>
         <div class="free-card">
           <b>🎟️ Lotto</b>
@@ -1077,7 +1072,7 @@
     applyLook(); renderWallet(); renderMilestones();
   });
 
-  // 🏛️ The secret corner of the 🏆 Achievements box: ONE god pet for Monster Attack! — Zeus, Achilles or Odin,
+  // 🏛️ The secret corner of the 🏅 Milestones box (it was the old 🏆 Achievements box): ONE god pet for Monster Attack! — Zeus, Achilles or Odin,
   // picked at random, once per save. It waits in the save (pendingPets) until Monster Attack! next loads.
   const GODS = [["Zeus", "🌩️"], ["Achilles", "⚔️"], ["Odin", "🦅"]];
   $("godBtn").addEventListener("click", () => {
@@ -1093,7 +1088,8 @@
   });
   // 🏆 Achievements: the challenge titles, unlocked by doing something in a game (shown ✓ or 🔒 + how).
   const ACHIEVEMENTS = ArcadeShop.ACHIEVEMENT_IDS;   // permanent once earned (see arcade-shop.js)
-  function renderAchievements() {
+  function renderAchievements() {   // (the 🏆 box is gone from the home page — titles are still in 🛒 Shop → Titles)
+    if (!$("achievements")) return;
     const sv = ArcadeShop.load(), owned = sv.owned || [];
     const list = ACHIEVEMENTS.map((id) => SHOP.Titles.find((t) => t.id === id)).filter(Boolean);
     $("achievements").innerHTML = list.map((t) => {

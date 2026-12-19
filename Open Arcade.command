@@ -1,9 +1,10 @@
 #!/bin/bash
-# Double-click to open Daniel's Arcade.
+# Double-click to open Daniel's Arcade (and the 🤖 Agents page next to it).
 # The arcade is served by Nullp (localhost:4173). Nullp normally starts by itself at login;
 # if it isn't running, this starts it first.
 
 URL="http://localhost:4173/games/arcade/"
+AGENTS="http://localhost:4173/agents/"
 
 if ! curl -s -m 2 -o /dev/null http://localhost:4173/api/health; then
   echo "Starting Nullp…"
@@ -20,7 +21,8 @@ fi
 
 if curl -s -m 2 -o /dev/null http://localhost:4173/api/health; then
   open "$URL"
-  echo "Opened Daniel's Arcade. You can close this window."
+  open "$AGENTS"
+  echo "Opened Daniel's Arcade and Agents. You can close this window."
 else
   echo "Couldn't start Nullp. Open Nullp-AI/start-nullp.command, then try again."
   read -r -p "Press Enter to close…"

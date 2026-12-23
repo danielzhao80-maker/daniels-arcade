@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daniel's Arcade — Spring Fling</title>
+<!-- A shortcut you can send. It opens the best arcade it can reach, in this order:
+     1. this Mac's own arcade (with your account), 2. the arcade on Daniel's home Wi-Fi,
+     3. the online arcade on GitHub Pages (works anywhere; no accounts there).
+     ?event=spring: Spring Fling is switched on, whatever the date. -->
+</head>
+<body style="font-family:system-ui;background:#0d0b1a;color:#f3efff;text-align:center;padding:40px">
+<h2>🕹️ Daniel's Arcade — Spring Fling</h2>
+<p id="msg">Finding the arcade…</p>
+<p style="opacity:.7;font-size:.9em">Not opening? <a style="color:#ffd24a" href="https://danielzhao80-maker.github.io/daniels-arcade/?event=spring">Open the online arcade</a></p>
+<script>
+const tries = [
+  ["http://[::1]:4173/games/arcade/?event=spring", "this computer"],
+  ["http://192.168.1.16:4173/games/arcade/?event=spring", "the home Wi-Fi"],
+];
+const online = "https://danielzhao80-maker.github.io/daniels-arcade/?event=spring";
+const reach = (base) => {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 1500);
+  return fetch(base.replace(/\/games\/arcade\/.*$/, "/api/health"), { signal: ctl.signal })
+    .then((r) => r.ok).catch(() => false).finally(() => clearTimeout(t));
+};
+(async () => {
+  for (const [url, where] of tries) {
+    if (await reach(url)) { document.getElementById("msg").textContent = "Opening the arcade on " + where + "…"; location.replace(url); return; }
+  }
+  document.getElementById("msg").textContent = "Opening the online arcade…";
+  location.replace(online);
+})();
+</script>
+</body>
+</html>

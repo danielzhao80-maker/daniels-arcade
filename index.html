@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Daniel's Arcade</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@500&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0d0b1a;
@@ -92,13 +92,15 @@
 
   header { text-align: center; margin-bottom: 36px; }
   h1 {
-    font-family: "Press Start 2P", monospace;
-    font-size: clamp(1.4rem, 5vw, 2.6rem);
-    line-height: 1.4;
+    display: inline-block;   /* the rainbow spans just the words, end to end */
+    font-family: "Pixelify Sans", "Press Start 2P", monospace; font-weight: 500; letter-spacing: .06em;   /* pixel letters, but finer and softer than Press Start */
+    font-size: clamp(2rem, 10vw, 7.5rem);   /* big logo: fits one line from phones up to the 1100px page */
+    line-height: 1.2;
     background: linear-gradient(90deg, #ff5fa2, #ffd24a, #4ae3ff);
     -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 4px 18px rgba(255, 95, 162, .35));
   }
+  h1 .pxTitle { display: block; height: .7em; margin: .2em 0 .15em; width: auto; aspect-ratio: 370 / 70; overflow: visible; }   /* all six capitals drawn with one smooth, round pen (they used to be square blocks) */
   header p { margin-top: 14px; color: var(--muted); font-size: 1.05rem; }
   .stats { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
   .stats span {
@@ -185,7 +187,7 @@
   #eventBox .hwbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--ev-main, #ff8c1a), var(--ev-cur, #ff9ff3)); }
   .ev-btn { background: linear-gradient(180deg, var(--ev-main, #ff8c1a), var(--ev-dark, #d35400)) !important; color: #fff !important; }
   .patch { display: flex; gap: 10px; justify-content: center; }
-  .patch button { font-size: 2rem; background: none; border: 2px dashed #ff8c1a; border-radius: 14px; padding: 4px 10px; cursor: pointer; }
+  .patch button { font-size: 2rem; background: none; border: 2px dashed var(--ev-main, #ff8c1a); border-radius: 14px; padding: 4px 10px; cursor: pointer; }
   .patch button:disabled { opacity: .45; cursor: default; }
   .spooky { position: fixed; pointer-events: none; z-index: 0; font-size: 1.6rem; opacity: .55; animation: spook 14s linear infinite; }
   @keyframes spook { 0% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(40px, -30px) rotate(8deg); } 100% { transform: translate(0, 0) rotate(0); } }
@@ -322,7 +324,7 @@
 
   <main>
     <header>
-      <h1>DANIEL'S ARCADE</h1>
+      <h1><svg class="pxTitle" viewBox="0 0 370 70" role="img" aria-label="ARCADE"><title>ARCADE</title><defs><linearGradient id="pxTg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="370" y2="0"><stop offset="0" stop-color="#ff5fa2"/><stop offset=".5" stop-color="#ffd24a"/><stop offset="1" stop-color="#4ae3ff"/></linearGradient></defs><g fill="none" stroke="url(#pxTg)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M6 64V26a19 19 0 0 1 38 0V64M6 42H44"/><path d="M70 64V6H91a16 16 0 0 1 0 32H70M89 38L108 64"/><path d="M172 20A19 19 0 0 0 134 25V45A19 19 0 0 0 172 50"/><path d="M198 64V26a19 19 0 0 1 38 0V64M198 42H236"/><path d="M262 6H277a23 23 0 0 1 23 23V41a23 23 0 0 1 -23 23H262Z"/><path d="M364 6H326V64H364M326 35H358"/></g></svg></h1>
       <p>Every game I've made, all in one place. Play to earn 🪙 — 1 coin every 15 minutes!</p>
       <div class="stats">
         <span>🎮 <b id="gameCount"></b></span>
@@ -332,6 +334,7 @@
 
     <section class="freebox" id="eventBox">
       <h3 id="evTitle">🎃 HALLOWEEN EVENT 🦇</h3>
+      <p id="evSwitchRow" style="display:none;margin:0 0 10px"><button class="btn ev-btn" id="evSwitch"></button></p>
       <div class="free-grid">
         <div class="free-card">
           <b id="evCurName">🍬 Your candy</b>
@@ -538,9 +541,9 @@
 
     <h4>🎉 Events &amp; Backrooms</h4>
     <div class="admin-grid">
-      <button data-admin="cur100">🎉 +100 event currency<small>Candy / snowflakes for the event that is on (Halloween otherwise)</small></button>
+      <button data-admin="cur100">🎉 +100 event currency<small>Candy, snowflakes, hearts, petals, shells or acorns — for the event that is on (Halloween otherwise)</small></button>
       <button data-admin="cur1000">🎉 +1000 event currency<small>Enough for a whole event pass</small></button>
-      <button data-admin="eventitems">🎁 All event items<small>Every Halloween and Christmas title, avatar, background and gun skin</small></button>
+      <button data-admin="eventitems">🎁 All event items<small>Every event pass title, avatar, background and gun skin — all 6 events</small></button>
       <button data-admin="floors">🌀 All Backrooms floors<small>Floors 0–20 in Monster Attack!'s ⭐ Special Maps</small></button>
     </div>
     <p style="opacity:.75;font-size:.8rem;margin:4px 0 0">Tip: in a Monster Attack! game, press <b>U</b> for the same unlocks (like <b>G</b> for God Survival).</p>
@@ -720,12 +723,12 @@
   const onPages = /\.github\.io$/.test(location.hostname);
   // Accounts, the bug inbox and the Discord check need Nullp on the home computer.
   const hasServer = !viaFile && !onPages;
-  // A link can choose the seasonal event: ?event=christmas / halloween / off, or ?event=auto for the
+  // A link can choose the seasonal event: ?event=christmas / halloween / valentine / spring / summer / harvest / off, or ?event=auto for the
   // calendar. It is remembered (Monster Attack! reads the same switch) and taken out of the address.
   try {
     const u = new URL(location.href), want = u.searchParams.get("event");
     if (want) {
-      if (["christmas", "halloween", "off"].includes(want)) localStorage.setItem("monster_attack_event_force", want);
+      if (["christmas", "halloween", "valentine", "spring", "summer", "harvest", "off"].includes(want)) localStorage.setItem("monster_attack_event_force", want);
       else if (want === "auto") localStorage.removeItem("monster_attack_event_force");
       u.searchParams.delete("event");
       history.replaceState(history.state, "", u.pathname + u.search + u.hash);
@@ -803,14 +806,47 @@
       pickName: "🎁 Present Pile", pickHow: "Once a day, open a present — there's 2 to 10 snowflakes inside!", pickEmoji: "🎁", pickVerb: "Present Pile",
       giftWord: "presents", colors: { main: "#e74c3c", dark: "#a93226", soft: "rgba(20,90,50,.40)", cur: "#9fe3ff" },
       decor: [["❄️", "6%", "18%"], ["🎄", "90%", "26%"], ["❄️", "84%", "62%"], ["⛄", "4%", "70%"], ["⭐", "94%", "88%"]] },
+    valentine: { id: "valentine", name: "Valentine's", emoji: "💘", side: "💌", cur: "hearts", curEmoji: "💖",
+      on: (d) => d.getMonth() === 1 && d.getDate() <= 21, year: (d) => d.getFullYear(),
+      wallet: "monster_attack_hearts", earned: "monster_attack_vl_earned_", play: "arcade_vl_play", pick: "arcade_vl_letters",
+      pickName: "💌 Love Letter Box", pickHow: "Once a day, open a love letter — there's 2 to 10 hearts inside!", pickEmoji: "💌", pickVerb: "Love Letter Box",
+      giftWord: "love letters", colors: { main: "#ff4d8d", dark: "#c2185b", soft: "rgba(140,20,80,.38)", cur: "#ffb3d1" },
+      decor: [["💕", "6%", "18%"], ["💘", "90%", "26%"], ["🌹", "84%", "62%"], ["💌", "4%", "70%"], ["💖", "94%", "88%"]] },
+    spring: { id: "spring", name: "Spring Fling", emoji: "🌸", side: "🐇", cur: "petals", curEmoji: "🌸",
+      on: (d) => (d.getMonth() === 2 && d.getDate() >= 20) || d.getMonth() === 3, year: (d) => d.getFullYear(),
+      wallet: "monster_attack_petals", earned: "monster_attack_sf_earned_", play: "arcade_sf_play", pick: "arcade_sf_eggs",
+      pickName: "🥚 Egg Hunt", pickHow: "Once a day, crack an egg — there's 2 to 10 petals inside!", pickEmoji: "🥚", pickVerb: "Egg Hunt",
+      giftWord: "garden gates", colors: { main: "#ff7eb6", dark: "#c2417f", soft: "rgba(60,130,70,.38)", cur: "#ffc2de" },
+      decor: [["🌸", "6%", "18%"], ["🐇", "90%", "26%"], ["🌷", "84%", "62%"], ["🐣", "4%", "70%"], ["🦋", "94%", "88%"]] },
+    summer: { id: "summer", name: "Summer Solstice", emoji: "☀️", side: "🏖️", cur: "shells", curEmoji: "🐚",
+      on: (d) => (d.getMonth() === 5 && d.getDate() >= 20) || d.getMonth() === 6, year: (d) => d.getFullYear(),
+      wallet: "monster_attack_shells", earned: "monster_attack_ss_earned_", play: "arcade_ss_play", pick: "arcade_ss_sand",
+      pickName: "🏖️ Sandcastle Dig", pickHow: "Once a day, dig up a sandcastle — there's 2 to 10 shells inside!", pickEmoji: "🏖️", pickVerb: "Sandcastle Dig",
+      giftWord: "beach ball doors", colors: { main: "#ffa41b", dark: "#d97706", soft: "rgba(10,110,150,.38)", cur: "#ffe08a" },
+      decor: [["☀️", "6%", "18%"], ["🌴", "90%", "26%"], ["🐚", "84%", "62%"], ["🦀", "4%", "70%"], ["🍉", "94%", "88%"]] },
+    harvest: { id: "harvest", name: "Autumn Harvest", emoji: "🍂", side: "🌾", cur: "acorns", curEmoji: "🌰",
+      on: (d) => (d.getMonth() === 8 && d.getDate() >= 22) || d.getMonth() === 9 || (d.getMonth() === 10 && d.getDate() <= 7), year: (d) => d.getFullYear(),
+      wallet: "monster_attack_acorns", earned: "monster_attack_ah_earned_", play: "arcade_ah_play", pick: "arcade_ah_baskets",
+      pickName: "🧺 Harvest Basket", pickHow: "Once a day, look in a basket — there's 2 to 10 acorns inside!", pickEmoji: "🧺", pickVerb: "Harvest Basket",
+      giftWord: "hoedown doors", colors: { main: "#e67e22", dark: "#a04000", soft: "rgba(110,60,15,.42)", cur: "#ffd08a" },
+      decor: [["🍂", "6%", "18%"], ["🌽", "90%", "26%"], ["🍁", "84%", "62%"], ["🐿️", "4%", "70%"], ["🌰", "94%", "88%"]] },
   };
+  // In October 🎃 Halloween and 🍂 Autumn Harvest are both on. The player picks one (Halloween if they never did);
+  // every game reads the same pick.
+  const EVENT_PICK = "monster_attack_event_pick";
+  function eventsToday(d = new Date()) {   // every event on by the date (one, when the switch forces one)
+    try { if (localStorage.getItem("monster_attack_event_force")) { const e = activeEvent(d); return e ? [e] : []; } } catch {}
+    return Object.values(EVENTS).filter((e) => e.on(d));
+  }
   function activeEvent(d = new Date()) {
     try {
       const f = localStorage.getItem("monster_attack_event_force");
       if (f === "off") return null;
       if (f && EVENTS[f]) return EVENTS[f];
     } catch {}
-    return Object.values(EVENTS).find((e) => e.on(d)) || null;
+    const on = Object.values(EVENTS).filter((e) => e.on(d));
+    let pick = null; try { pick = localStorage.getItem(EVENT_PICK); } catch {}
+    return on.find((e) => e.id === pick) || on[0] || null;
   }
   const EV = { PER: 300, PASS_TOP: 1000,
                // The 50 pass tiers — same formula as Monster Attack!'s makePass (10n + n²/5).
@@ -847,6 +883,9 @@
     $("eventCurBadge").textContent = cur > 0 ? ` ${ev.curEmoji}${cur}` : "";
     // (no "ends in N days" countdown — asked for)
     $("evTitle").textContent = `${ev.emoji} ${ev.name.toUpperCase()} EVENT ${ev.side}`;
+    const other = eventsToday().find((e) => e !== ev);   // 🎃 / 🍂 both on: a button to swap
+    $("evSwitchRow").style.display = other ? "" : "none";
+    if (other) $("evSwitch").textContent = `🔄 ${other.emoji} ${other.name} is on too — switch!`;
     $("evCurName").textContent = `${ev.curEmoji} Your ${ev.cur}`;
     $("evCur").textContent = `${ev.curEmoji} ${cur}`;
     const next = EV.PASS.find((t) => earned < t), tier = EV.PASS.filter((t) => earned >= t).length;
@@ -889,6 +928,11 @@
     else location.hash = "#play/monster-city";
   };
   $("eventBtn").onclick = goEvent;
+  $("evSwitch").onclick = () => {
+    const other = eventsToday().find((e) => e !== activeEvent()); if (!other) return;
+    try { localStorage.setItem(EVENT_PICK, other.id); } catch {}
+    $("evPickMsg").textContent = ""; renderEvent(); toast(`${other.emoji} ${other.name} is on in every game now!`);
+  };
   $("evOpen").onclick = goEvent;
   renderEvent();
   window.addEventListener("focus", renderEvent);
@@ -1670,7 +1714,7 @@
           addEventCur(n, ev); msg.t = `${ev.curEmoji} +${n} ${ev.cur}`; break;
         }
         case "eventitems": {
-          const items = Object.values(SHOP).flat().filter((i) => /^(Halloween|Christmas) Pass/.test(i.lockText || ""));
+          const items = Object.values(SHOP).flat().filter((i) => /^(Halloween|Christmas|Valentine's|Spring Fling|Summer Solstice|Autumn Harvest) Pass/.test(i.lockText || ""));
           sv.owned = [...new Set([...sv.owned, ...items.map((i) => i.id)])]; msg.t = `🎁 ${items.length} event items unlocked`; break;
         }
         case "floors": {
@@ -1999,7 +2043,7 @@
   if (titleEl) titleEl.addEventListener("click", () => {
     if (++titleTaps < 7) { if (titleTaps >= 4) titleEl.style.transform = `rotate(${(titleTaps % 2 ? 1 : -1) * titleTaps}deg)`; return; }
     titleTaps = 0; titleEl.style.transform = "";
-    titleEl.textContent = "🤖 BEEP BOOP 🤖"; setTimeout(() => (titleEl.textContent = "DANIEL'S ARCADE"), 2500);
+    titleEl.textContent = "🤖 BEEP BOOP 🤖"; setTimeout(() => (titleEl.innerHTML = '<svg class="pxTitle" viewBox="0 0 370 70" role="img" aria-label="ARCADE"><title>ARCADE</title><defs><linearGradient id="pxTg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="370" y2="0"><stop offset="0" stop-color="#ff5fa2"/><stop offset=".5" stop-color="#ffd24a"/><stop offset="1" stop-color="#4ae3ff"/></linearGradient></defs><g fill="none" stroke="url(#pxTg)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M6 64V26a19 19 0 0 1 38 0V64M6 42H44"/><path d="M70 64V6H91a16 16 0 0 1 0 32H70M89 38L108 64"/><path d="M172 20A19 19 0 0 0 134 25V45A19 19 0 0 0 172 50"/><path d="M198 64V26a19 19 0 0 1 38 0V64M198 42H236"/><path d="M262 6H277a23 23 0 0 1 23 23V41a23 23 0 0 1 -23 23H262Z"/><path d="M364 6H326V64H364M326 35H358"/></g></svg>'), 2500);
     if (ArcadeShop.foundBot) { ArcadeShop.foundBot("arcadebot"); save = ArcadeShop.load(); renderWallet(); }
   });
   if (save.adminUnlocked) document.body.classList.add("is-admin");

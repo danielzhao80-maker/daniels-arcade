@@ -379,7 +379,7 @@ ok("no errors: " + r.errs.join(" | "), r.errs.length === 0);
 sect("3. shop");
 r = boot({ seed: { [KEY]: { coins: 1000 } } });
 r.openShop();
-const ARC_TABS = ["Avatars", "Titles", "🏆 Achievements", "⚡ Abilities", "Gun Skins", "Ability Skins", "Backgrounds", "🎁 Codes"];
+const ARC_TABS = ["Avatars", "Titles", "🏆 Achievements", "⚡ Abilities", "Gun Skins", "Ability Skins", "Backgrounds", "Hero Skins", "🎁 Codes"];
 ok("arcade shop tabs (no trade tab, no 🎨 Themes any more)", JSON.stringify(r.tabs()) === JSON.stringify(ARC_TABS) && !r.tabs().includes("Themes"));
 const expectBtn = (it, sv, slot) => {
   if (sv.equipped && sv.equipped[slot] === it.id) return "✓ Using";
@@ -403,8 +403,20 @@ for (const t of ARC_TABS) {
     ok(`${t}: every locked item says how to get it ${noHow.map((i) => i.id).join(",")}`, noHow.length === 0);
   }
 }
+{ // 🦸 Hero Skins: won in a game (earnHero), worn at once, one on/off per game.
+  const before = JSON.stringify(r.save());
+  ok("earnHero: new, owned and worn", r.S.earnHero("hero-commander") === true && r.save().equipped["hero-monster-city"] === "hero-commander" && r.S.heroSkin("monster-city") === "hero-commander");
+  ok("earnHero: only new once; unknown id refused", r.S.earnHero("hero-commander") === false && r.S.earnHero("nope") === false);
+  r.S.earnHero("hero-cosmic");
+  ok("two Hero Skins worn at once, each in its own game", r.S.heroSkin("monster-city") === "hero-commander" && r.S.heroSkin("island") === "hero-cosmic" && !r.S.heroSkin("sketch"));
+  r.tab("Avatars"); r.tab("Hero Skins"); r.itemBtn("Galactic Commander").click();
+  ok("take one off: the other stays on", !r.S.heroSkin("monster-city") && r.S.heroSkin("island") === "hero-cosmic" && r.itemBtn("Galactic Commander").textContent === "Use");
+  r.itemBtn("Galactic Commander").click();
+  ok("put it back on", r.S.heroSkin("monster-city") === "hero-commander" && /Wearing/.test(r.itemBtn("Galactic Commander").textContent));
+  r.w.localStorage.setItem(KEY, before);
+}
 r.tab("⚡ Abilities");
-ok("abilities: 5 games (with Island Clash and Summoner Battles), every card", r.$$(".as-items h3").length === 5 && r.$$(".as-ab").length === S0.ABILITIES.length);
+ok("abilities: 6 games (with Island Clash, Summoner Battles and Sketch Strike), every card", r.$$(".as-items h3").length === 6 && r.$$(".as-ab").length === S0.ABILITIES.length);
 ok("🐾 Summoner Battles' six (+ a secret one)", S0.ABILITIES.filter((a) => a.game === "summon" && !a.secret).map((a) => a.key).join() === "tough,power,swift,energy,greed,spell" && S0.ABILITIES.some((a) => a.id === "summon:agent" && a.secret));
 ok("🏝️ Island Clash's six: Lightning, Heal, Rage, Freeze, Barricade, Agent", S0.ABILITIES.filter((a) => a.game === "island").map((a) => a.key).join() === "lightning,heal,rage,freeze,barricade,agent");
 ok("abilities: secret ones locked", r.$$(".as-ab").filter((c) => /SECRET/.test(c.textContent)).every((c) => c.querySelector("button").disabled && /🔒/.test(c.textContent)));

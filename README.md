@@ -15,7 +15,7 @@
 - **8 games** to launch from one page: Monster Attack!, REBUILD, Buckshot Roulette, Track Run, Learn English, Island Clash, Summoner Battles and Sketch Strike
 - 🪙 Earn coins just by playing, then spend them in the 🛒 shop on themes, avatars, titles, skins and ⚡ abilities
 - 🏅 Achievements and secret titles in every game, 🔐 quests, 🎁 codes and a 🎟️ lotto
-- 🎃 Halloween and 🎄 Christmas events (links: `/halloween/`, `/christmas/`)
+- 🎉 Six events: 🎃 Halloween, 🎄 Christmas, 💘 Valentine's, 🌸 Spring Fling, ☀️ Summer Solstice and 🍂 Autumn Harvest
 
 ## Play it on your computer
 
@@ -89,8 +89,8 @@ show up in the Admin Panel.
 ## For developers
 
 - `index.html` — the arcade page. `arcade-shop.js` — the shared shop; Monster Attack!,
-  Buckshot and REBUILD each carry a **copy**. After editing it run:
-  `cp arcade-shop.js ../monster-city/ && cp arcade-shop.js ../shooting-game/public/ && cp arcade-shop.js ../rebuild/`
+  Buckshot, REBUILD, Island Clash, Summoner Battles and Sketch Strike each carry a **copy**. After editing it run:
+  `for d in monster-city shooting-game/public rebuild island-clash summon-battlers sketch-strike; do cp arcade-shop.js ../$d/; done`
 - Tests: `npm install && node tools/test-arcade-page.js` here in `arcade/` (the hub page + shop),
   `node tools/test-arcade.js` in `rebuild/` and `shooting-game/`, and the `tools/*.js` tests in
   `monster-city/`.
@@ -103,11 +103,23 @@ show up in the Admin Panel.
 | 🕹️ Normal (events follow the calendar) | https://danielzhao80-maker.github.io/daniels-arcade/normal/ |
 | 🎃 Halloween (always on) | https://danielzhao80-maker.github.io/daniels-arcade/halloween/ |
 | 🎄 Christmas (always on) | https://danielzhao80-maker.github.io/daniels-arcade/christmas/ |
+| 💘 Valentine's (always on) | https://danielzhao80-maker.github.io/daniels-arcade/valentine/ |
+| 🌸 Spring Fling (always on) | https://danielzhao80-maker.github.io/daniels-arcade/spring/ |
+| ☀️ Summer Solstice (always on) | https://danielzhao80-maker.github.io/daniels-arcade/summer/ |
+| 🍂 Autumn Harvest (always on) | https://danielzhao80-maker.github.io/daniels-arcade/harvest/ |
 
 The arcade remembers the version you opened last (Monster Attack! uses the same switch). Online there
 is no Nullp server, so accounts, the bug inbox and Nullp's AI answers only work on the home computer.
-On this Mac, the `Arcade 1 - Normal`, `Arcade 2 - Halloween` and `Arcade 3 - Christmas` shortcuts open
+On this Mac, the `Arcade 1 - Normal`, `Arcade 2 - Halloween`, `Arcade 3 - Christmas`, `Arcade 4 - Valentine's`,
+`Arcade 5 - Spring Fling`, `Arcade 6 - Summer Solstice` and `Arcade 7 - Autumn Harvest` shortcuts open
 this computer's arcade first (each with its own save), then the home Wi-Fi, then the online site.
+
+## 🎉 Events by date
+
+🎃 Halloween 1 Oct – 7 Nov · 🎄 Christmas 1 Dec – 7 Jan · 💘 Valentine's 1 – 21 Feb · 🌸 Spring Fling 20 Mar – 30 Apr ·
+☀️ Summer Solstice 20 Jun – 31 Jul · 🍂 Autumn Harvest 22 Sep – 7 Nov. In October Halloween and Autumn Harvest are both on:
+a 🔄 button on the event box (and in Monster Attack!'s event menu) switches between them in every game
+(`monster_attack_event_pick`). `monster_attack_event_force` still forces one event, or `off`.
 
 ## 🏝️ Island Clash (in `island/`)
 
